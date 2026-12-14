@@ -1,0 +1,1 @@
+#define UTS_RELEASE "6.12.81-android16-6-g9d97702e6839-ab15827451-4k"
