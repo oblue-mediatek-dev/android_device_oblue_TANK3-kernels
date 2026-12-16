@@ -6,19 +6,33 @@
 // The TANK3 kernel ships as a prebuilt package taken from the OBLUE A16 dump
 // (TANK3-user 16 BP2A.250605.031.A3 V01.00.02).
 //
-// Only the image itself is declared here, as an uwu_kernel module so that the
-// boot image consumes a module reference and never a PRODUCT_COPY_FILES source
-// path: fsgen resolves path properties against build/soong/fsgen, which turned
-// "device/oblue/TANK3-kernels/Image.gz" into
+// The image, the device tree and the overlay are declared as one uwu_kernel
+// module so that boot.img and vendor_boot.img consume module references and
+// never a PRODUCT_COPY_FILES source path: fsgen resolves path properties against
+// build/soong/fsgen, which turned "device/oblue/TANK3-kernels/Image.gz" into
 // "build/soong/fsgen/device/oblue/TANK3-kernels/Image.gz" and failed with
-// "module source path ... does not exist". With BOARD_USES_SOONG_KERNEL the
-// module installs the same bytes to $(PRODUCT_OUT)/kernel.
+// "module source path ... does not exist".
 //
-// dtbo.img and dtbs/ are left on the build/make side (BOARD_PREBUILT_DTBOIMAGE
-// and BOARD_PREBUILT_DTBIMAGE_DIR), and the .ko set is left on
-// BOARD_KERNEL_MODULE_DIR with its load lists, so the verified 90 / 191 / 205
-// module split is untouched.
+// dtb and dtbo are not decoration. The fsgen image modules ask this module for
+// the ".dtb" and ".dtbo" output tags, and a tag only exists once the matching
+// input was declared: kernel.go registers ".dtb" behind dtbImage.Valid() and
+// ".dtbo" behind dtboImage.Valid(). A module carrying prebuilt: alone answers
+// neither, and vendor_boot stops with
+//   unsupported output tag ".dtb"
+//
+// The .ko set stays on BOARD_KERNEL_MODULE_DIR with its three load lists, so the
+// verified 90 / 191 / 205 module split is untouched.
 uwu_kernel {
     name: "kernel",
     prebuilt: "Image.gz",
+
+    dtb: {
+        enabled: true,
+        src: "dtbs/mt6895.dtb",
+    },
+
+    dtbo: {
+        enabled: true,
+        src: "dtbo.img",
+    },
 }
